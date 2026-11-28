@@ -54,6 +54,7 @@ static int nand_ubispl_is_bad_block(uint32_t pnum)
 		return marker == 0xff ? 0 : -EIO;
 
 	ret = en7512_nand_check_block_bad(pnum * block_size, BAD_BLOCK_RAW);
+	NOTICE("[UBIDIAG] is_bad pnum=%u ret=%d\n", pnum, ret);
 	if (ret)
 		return -EIO;
 
@@ -72,6 +73,7 @@ static int nand_ubispl_read(uint32_t pnum, unsigned long offset,
 
 	/* UBI headers fit within the first ECC sector of their NAND page. */
 	ret = nandflash_read_range(addr, len, dst);
+	NOTICE("[UBIDIAG] read pnum=%u off=%u len=%u range=%d\n", pnum, offset, len, ret);
 	if (!ret)
 		return 0;
 
