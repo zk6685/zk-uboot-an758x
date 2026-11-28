@@ -215,6 +215,7 @@ static int ubi_read_volume_table(struct ubi_scan_info *ubi, uint32_t pnum)
 
 	err = ubi_io_read(ubi, &ubi->vtbl, pnum, ubi->leb_start,
 			  sizeof(struct ubi_vtbl_record) * UBI_SPL_VOL_IDS);
+	ubi_msg("[UBIDIAG] vtbl read pnum=%u err=%d\n", pnum, err);
 	if (err && err != UBI_IO_BITFLIPS) {
 		ubi_err("unable to read volume table");
 		goto out;
@@ -223,6 +224,8 @@ static int ubi_read_volume_table(struct ubi_scan_info *ubi, uint32_t pnum)
 	if (!vtbl_check(ubi, ubi->vtbl)) {
 		ubi->vtbl_valid = 1;
 		err = 0;
+	} else {
+		ubi_msg("[UBIDIAG] vtbl_check FAILED\n");
 	}
 out:
 	return err;
@@ -898,6 +901,8 @@ static void ipl_scan(struct ubi_scan_info *ubi)
 	 */
 	for (pnum = 0; pnum < UBI_FM_MAX_START; pnum++) {
 		res = ubi_scan_vid_hdr(ubi, ubi->blockinfo + pnum, pnum);
+		if (pnum < 16)
+			ubi_msg("[UBIDIAG] fm-loop pnum=%u res=%d vtbl=%u\n", pnum, res, ubi->vtbl_valid);
 		if (res == UBI_PEB_EOF) {
 			ubi->peb_count = pnum;
 			break;
@@ -939,10 +944,20 @@ static void ipl_scan(struct ubi_scan_info *ubi)
 	 */
 	for (; pnum < ubi->peb_count; pnum++) {
 		res = ubi_scan_vid_hdr(ubi, ubi->blockinfo + pnum, pnum);
+		if (pnum < 16)
+			ubi_msg("[UBIDIAG] full-loop pnum=%u res=%d vtbl=%u\n", pnum, res, ubi->vtbl_valid);
 		if (res == UBI_PEB_EOF) {
+			ubi_msg("[UBIDIAG] EOF marker at pnum=%u, truncating scan\n", pnum);
 			ubi->peb_count = pnum;
 			break;
 		}
+	}
+	ubi_msg("[UBIDIAG] scan done, peb_count=%u vtbl_valid=%u\n", ubi->peb_count, ubi->vtbl_valid);
+	if (ubi->vtbl_valid) {
+		int i;
+		for (i = 0; i < UBI_SPL_VOL_IDS; i++)
+			if (ubi->vtbl[i].name_len)
+				ubi_msg("[UBIDIAG] vol id=%u name=%.10s rpeb=%u\n", i, ubi->vtbl[i].name, be32toh(ubi->vtbl[i].reserved_pebs));
 	}
 }
 
