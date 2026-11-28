@@ -142,7 +142,7 @@ parallel_nand_scan_flash_table(struct SPI_NAND_FLASH_INFO_T *result)
 		/* Extended ID selects the exact geometry among devices sharing two bytes. */
 		if (result->mfr_id == entry->mfr_id &&
 		    result->dev_id == entry->dev_id &&
-		    result->ext_id == entry->ext_id) {
+		    (entry->ext_id == 0 || result->ext_id == entry->ext_id)) {
 			memcpy(result, entry, sizeof(*result));
 			return SPI_NAND_FLASH_RTN_NO_ERROR;
 		}
