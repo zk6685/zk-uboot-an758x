@@ -33,7 +33,7 @@
  * ubispl internal arrays.
  */
 #ifndef CONFIG_SPL_UBI_MAX_PEBS
-#define CONFIG_SPL_UBI_MAX_PEBS		4096
+#define CONFIG_SPL_UBI_MAX_PEBS		16384
 #endif /* CONFIG_SPL_UBI_MAX_PEBS */
 
 /*
